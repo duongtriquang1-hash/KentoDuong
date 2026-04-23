@@ -1,4 +1,4 @@
-<script>
+
         const apiKey = "AIzaSyA1ZhhNYEYrkkW4AJ_IkHPD3kyGfb9vjss"; 
         let subjects = [];
 
@@ -165,4 +165,4 @@
             document.body.appendChild(toast);
             setTimeout(() => toast.remove(), 3000);
         }
-    </script>
+
