@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronos Plan | AI Horizontal Timeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fafafa;
+            color: #1a1a1a;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .subject-input:focus {
+            outline: none;
+            border-bottom: 1px solid #000;
+        }
+        .fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar for timeline */
+        .timeline-container::-webkit-scrollbar { height: 4px; }
+        .timeline-container::-webkit-scrollbar-track { background: #f1f1f1; }
+        .timeline-container::-webkit-scrollbar-thumb { background: #000; border-radius: 10px; }
+
+        .timeline-line {
+            position: absolute;
+            top: 24px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e5e5e5;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 lg:p-12">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="mb-12 text-center">
+            <h1 class="text-3xl font-light tracking-widest uppercase mb-2">Chronos Plan</h1>
+            <div class="flex items-center justify-center gap-2">
+                <span class="h-px w-8 bg-gray-300"></span>
+                <p class="text-gray-500 font-light text-sm italic">Tối ưu hóa học tập dựa trên nhịp sinh học</p>
+                <span class="h-px w-8 bg-gray-300"></span>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Sidebar: Input Section -->
+            <section class="lg:col-span-1 space-y-6">
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <h2 class="text-xs font-bold uppercase tracking-[0.2em] mb-6 text-gray-400">Thêm Môn Học</h2>
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold text-gray-400 mb-1">Tên môn học</label>
+                            <input type="text" id="subjectName" placeholder="vd: Toán học..." 
+                                class="w-full bg-transparent border-b border-gray-200 py-2 text-sm subject-input transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold text-gray-400 mb-1">Thời gian dự kiến</label>
+                            <select id="subjectTime" class="w-full bg-transparent border-b border-gray-200 py-2 text-sm focus:outline-none cursor-pointer">
+                                <option value="Sáng sớm (6h-9h)">Sáng sớm (6h-9h)</option>
+                                <option value="Giữa sáng (9h-12h)">Giữa sáng (9h-12h)</option>
+                                <option value="Đầu chiều (13h-15h)">Đầu chiều (13h-15h)</option>
+                                <option value="Cuối chiều (15h-18h)">Cuối chiều (15h-18h)</option>
+                                <option value="Tối (19h-22h)">Tối (19h-22h)</option>
+                            </select>
+                        </div>
+                        <button onclick="addSubject()" 
+                            class="w-full py-3 bg-black text-white text-[10px] font-bold rounded-xl hover:bg-gray-800 transition-all uppercase tracking-widest mt-2">
+                            Thêm vào danh sách
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl shadow-sm">
+                    <button id="optimizeBtn" onclick="optimizeSchedule()" 
+                        class="w-full py-3 border border-black text-black text-[10px] font-bold rounded-xl hover:bg-black hover:text-white transition-all uppercase tracking-widest">
+                        Phân tích AI
+                    </button>
+                </div>
+
+                <!-- Current List (Small View) -->
+                <div class="glass-card p-5 rounded-2xl border border-gray-100">
+                    <h2 class="text-[10px] font-bold uppercase tracking-widest mb-4 text-gray-400">Danh sách hiện tại</h2>
+                    <div id="scheduleList" class="space-y-2 max-h-[300px] overflow-y-auto pr-2">
+                        <div class="text-center py-4 text-gray-400 text-xs italic font-light">Chưa có môn học</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main: Display Section -->
+            <section class="lg:col-span-3 space-y-6">
+                <!-- AI Result Visualization -->
+                <div id="analysisResult" class="hidden space-y-6 fade-in">
+                    <!-- Timeline Container -->
+                    <div class="glass-card p-8 rounded-3xl shadow-sm overflow-hidden border border-gray-100">
+                        <div class="flex items-center justify-between mb-10">
+                            <h2 class="text-sm font-semibold uppercase tracking-widest">Lộ trình tối ưu (Timeline)</h2>
+                            <div id="overallScore" class="text-xs font-medium px-3 py-1 bg-gray-100 rounded-full">Đang đánh giá...</div>
+                        </div>
+
+                        <div class="relative timeline-container overflow-x-auto pb-8 pt-4">
+                            <div class="timeline-line"></div>
+                            <div id="timelineContent" class="relative flex min-w-max gap-12 px-4">
+                                <!-- Timeline Nodes will be injected here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Text Summary -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass-card p-6 rounded-2xl shadow-sm border-l-4 border-black">
+                            <h3 class="text-[10px] font-bold uppercase tracking-widest mb-3 text-gray-400">Phân tích khoa học</h3>
+                            <div id="aiAnalysisText" class="text-sm leading-relaxed text-gray-600 space-y-3 font-light"></div>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl shadow-sm border-l-4 border-gray-300">
+                            <h3 class="text-[10px] font-bold uppercase tracking-widest mb-3 text-gray-400">Lời khuyên thêm</h3>
+                            <div id="aiTipsText" class="text-sm leading-relaxed text-gray-600 space-y-3 font-light"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty/Loading State -->
+                <div id="emptyState" class="h-full flex flex-col items-center justify-center py-20 text-center glass-card rounded-3xl border border-dashed border-gray-200">
+                    <div id="spinner" class="hidden mb-6">
+                        <div class="inline-block animate-spin rounded-full h-10 w-10 border-[3px] border-gray-100 border-t-black"></div>
+                    </div>
+                    <div id="placeholderText">
+                        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <p class="text-sm text-gray-400 font-light max-w-xs mx-auto">Nhập thời khóa biểu của bạn và nhấn "Phân tích AI" để thấy lộ trình tối ưu dạng Timeline.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script scr="script.js">
+    </script>
+</body>
+</html>
